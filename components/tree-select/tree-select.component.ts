@@ -484,8 +484,12 @@ export class NzTreeSelectComponent extends NzTreeBase implements ControlValueAcc
 
   setDisabledState(isDisabled: boolean): void {
     this.nzDisabled = (this.isNzDisableFirstChange && this.nzDisabled) || isDisabled;
-    this.closeDropdown();
     this.isNzDisableFirstChange = false;
+    if (this.nzDisabled && this.nzOpen) {
+      this.closeDropdown();
+    } else {
+      this.cdr.markForCheck();
+    }
   }
 
   private setStatusStyles(status: NzValidateStatus, hasFeedback: boolean): void {
@@ -505,6 +509,9 @@ export class NzTreeSelectComponent extends NzTreeBase implements ControlValueAcc
   }
 
   ngOnChanges({ nzNodes, nzDropdownClassName, nzStatus, nzPlacement, nzSize, nzVariant }: SimpleChanges): void {
+    if (this.nzDisabled && this.nzOpen) {
+      this.closeDropdown();
+    }
     if (nzNodes) {
       this.updateSelectedNodes(true);
     }
@@ -581,7 +588,7 @@ export class NzTreeSelectComponent extends NzTreeBase implements ControlValueAcc
   }
 
   trigger(): void {
-    if (this.nzDisabled || (!this.nzDisabled && this.nzOpen)) {
+    if (this.nzOpen) {
       this.closeDropdown();
     } else {
       this.openDropdown();
@@ -601,6 +608,10 @@ export class NzTreeSelectComponent extends NzTreeBase implements ControlValueAcc
   }
 
   closeDropdown(): void {
+    // Detaching the overlay after disabling an open control also requests a close.
+    if (this.nzDisabled && !this.nzOpen) {
+      return;
+    }
     Promise.resolve().then(() => this.onTouched());
     this.nzOpen = false;
     this.inputValue = '';

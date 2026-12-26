@@ -757,6 +757,7 @@ export class NzDatePickerComponent implements OnInit, OnChanges, AfterViewInit, 
       nzPlaceHolder,
       nzLocale,
       nzFormat,
+      nzShowTime,
       nzRenderExtraFooter,
       nzMode,
       nzSize,
@@ -772,9 +773,8 @@ export class NzDatePickerComponent implements OnInit, OnChanges, AfterViewInit, 
       this.isCustomPlaceHolder = true;
     }
 
-    if (nzFormat?.currentValue) {
-      this.isCustomFormat = true;
-      this.updateInputValue();
+    if (nzFormat) {
+      this.isCustomFormat = !!this.nzFormat;
     }
 
     if (nzLocale) {
@@ -788,6 +788,10 @@ export class NzDatePickerComponent implements OnInit, OnChanges, AfterViewInit, 
 
     if (nzMode) {
       this.setDefaultPlaceHolder();
+    }
+
+    const timeToggled = nzShowTime && toBoolean(nzShowTime.previousValue) !== !!this.nzShowTime;
+    if (nzMode || nzFormat || (timeToggled && this.nzMode === 'date' && !this.isCustomFormat)) {
       this.setModeAndFormat();
     }
 
@@ -821,7 +825,10 @@ export class NzDatePickerComponent implements OnInit, OnChanges, AfterViewInit, 
       this.nzMode = 'date';
     }
 
-    this.panelMode = this.isRange ? [this.nzMode, this.nzMode] : this.nzMode;
+    // Keep the range panel's current navigation when only the input format changes.
+    if (!Array.isArray(this.panelMode) || this.panelMode[0] !== this.nzMode) {
+      this.panelMode = this.isRange ? [this.nzMode, this.nzMode] : this.nzMode;
+    }
 
     // Default format when it's empty
     if (!this.isCustomFormat) {

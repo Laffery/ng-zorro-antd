@@ -250,6 +250,8 @@ export class NzTransferComponent implements OnInit, OnChanges {
   }
 
   private splitDataSource(): void {
+    this.lastLeftCheckedIndex = undefined;
+    this.lastRightCheckedIndex = undefined;
     this.leftDataSource = [];
     this.rightDataSource = [];
     this.nzDataSource.forEach(record => {
@@ -342,6 +344,10 @@ export class NzTransferComponent implements OnInit, OnChanges {
       datasource.splice(datasource.indexOf(item), 1);
     }
     targetDatasource.splice(0, 0, ...list);
+    if (list.length) {
+      this.lastLeftCheckedIndex = undefined;
+      this.lastRightCheckedIndex = undefined;
+    }
     this.updateOperationStatus(oppositeDirection);
     this.nzChange.emit({ from: oppositeDirection, to: direction, list });
     this.markForCheckAllList();
@@ -375,9 +381,9 @@ export class NzTransferComponent implements OnInit, OnChanges {
       }
     });
 
-    const term = (ld: TransferItem): boolean => ld.disabled === false && ld.checked === true;
-    this.rightActive = this.leftDataSource.some(term);
-    this.leftActive = this.rightDataSource.some(term);
+    this.updateOperationStatus('left');
+    this.updateOperationStatus('right');
+    this.markForCheckAllList();
   }
 
   ngOnInit(): void {

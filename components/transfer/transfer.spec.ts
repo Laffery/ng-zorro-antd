@@ -66,13 +66,21 @@ describe('transfer', () => {
       expect(leftKeys).not.toContain('1');
     });
 
-    it('should be from left to right when via nzSelectedKeys property', () => {
-      instance.nzSelectedKeys = ['0', '1', '2'];
+    it('should enable moving items selected via nzSelectedKeys unless they are disabled', () => {
+      instance.nzDataSource.set([
+        { key: 'a', title: 'A' },
+        { key: 'b', title: 'B', direction: 'right', disabled: true }
+      ]);
+      fixture.detectChanges();
+      instance.nzSelectedKeys.set(['a', 'b']);
       fixture.detectChanges();
 
-      expect(
-        instance.comp.nzSelectedKeys.every(e => !!instance.comp.nzDataSource.find(d => d.key === e)?.checked)
-      ).toBe(true);
+      expect(pageObject.rightBtn.disabled).toBe(false);
+      expect(pageObject.leftBtn.disabled).toBe(true);
+      expect(pageObject.leftList.querySelector('.ant-transfer-list-header input:checked')).not.toBeNull();
+      pageObject.rightBtn.click();
+      fixture.detectChanges();
+      pageObject.expectLeft(0).expectRight(2);
     });
 
     it('nzOneWay', () => {
@@ -224,6 +232,21 @@ describe('transfer', () => {
       );
       window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
       expect(instance.comp.isShiftPressed).toBe(false);
+    });
+
+    it.each(['moving an item', 'replacing the data source'])('should start a new shift selection after %s', action => {
+      if (action === 'moving an item') {
+        pageObject.transfer('left', 2);
+      } else {
+        pageObject.checkItem('right', 2);
+        instance.nzDataSource.set(['a', 'b', 'c'].map(key => ({ key, title: key, direction: 'right' })));
+        fixture.detectChanges();
+      }
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }));
+      pageObject.checkItem('right', 0);
+      window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
+
+      expect(pageObject.rightList.querySelectorAll('.ant-transfer-list-content input:checked')).toHaveLength(1);
     });
 
     describe('#notFoundContent', () => {
@@ -506,13 +529,11 @@ describe('transfer', () => {
     }
 
     get leftBtn(): HTMLButtonElement {
-      return this.debugElement.query(By.css('.ant-transfer-operation .anticon-left'))
-        .nativeElement as HTMLButtonElement;
+      return this.getEl('.ant-transfer-operation .anticon-left').closest('button')!;
     }
 
     get rightBtn(): HTMLButtonElement {
-      return this.debugElement.query(By.css('.ant-transfer-operation .anticon-right'))
-        .nativeElement as HTMLButtonElement;
+      return this.getEl('.ant-transfer-operation .anticon-right').closest('button')!;
     }
 
     get leftList(): HTMLElement {
@@ -603,6 +624,7 @@ interface AbstractTestTransferComponent {
       [nzCanMove]="canMove"
       [nzFooter]="footer"
       [nzTargetKeys]="nzTargetKeys()"
+      [nzSelectedKeys]="nzSelectedKeys()"
       [nzOneWay]="nzOneWay()"
       (nzSearchChange)="search($event)"
       (nzSelectChange)="select($event)"
@@ -623,7 +645,7 @@ class TestTransferComponent implements OnInit, AbstractTestTransferComponent {
   readonly nzRenderList = signal<Array<TemplateRef<void> | null>>([null, null]);
   readonly nzDisabled = signal(false);
   readonly nzShowSelectAll = signal(true);
-  nzSelectedKeys = ['0', '1', '2'];
+  readonly nzSelectedKeys = signal<string[]>([]);
   readonly nzTargetKeys = signal<string[]>([]);
   nzItemUnit = 'item';
   nzItemsUnit = 'items';
