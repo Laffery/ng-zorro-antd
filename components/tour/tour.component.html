@@ -1,0 +1,116 @@
+@if (step(); as activeStep) {
+  <nz-tour-overlay
+    [options]="layer()"
+    [content]="panel"
+    (navigate)="navigate($event.offset, $event.event)"
+    (dismiss)="dismiss()"
+  />
+  <ng-template #panel>
+    @let classNames = classes();
+    @let slotStyles = styles();
+    @let templateContext = context();
+    @let closeOptions = close();
+    <div [class]="'ant-tour-section ' + (classNames.section ?? '')" [style]="slotStyles.section">
+      @if (closeOptions !== false) {
+        <button
+          type="button"
+          [class]="'ant-tour-close ' + (classNames.close ?? '')"
+          [style]="slotStyles.close"
+          [attr.aria-label]="closeOptions.ariaLabel ?? labels().close"
+          (click)="clickClose(activeStep)"
+        >
+          @if (closeOptions.closeIcon) {
+            <ng-container *nzStringTemplateOutlet="closeOptions.closeIcon; context: templateContext; let icon">
+              {{ icon }}
+            </ng-container>
+          } @else {
+            <nz-icon nzType="close" class="ant-tour-close-icon" aria-hidden="true" />
+          }
+        </button>
+      }
+      @if (activeStep.cover) {
+        <div [class]="'ant-tour-cover ' + (classNames.cover ?? '')" [style]="slotStyles.cover">
+          <ng-container *ngTemplateOutlet="activeStep.cover; context: templateContext" />
+        </div>
+      }
+      @if (activeStep.title) {
+        <div [class]="'ant-tour-header ' + (classNames.header ?? '')" [style]="slotStyles.header">
+          <div [id]="titleId" [class]="'ant-tour-title ' + (classNames.title ?? '')" [style]="slotStyles.title">
+            <ng-container *nzStringTemplateOutlet="activeStep.title; context: templateContext; let title">
+              {{ title }}
+            </ng-container>
+          </div>
+        </div>
+      }
+      @if (activeStep.description) {
+        <div
+          [id]="descriptionId"
+          [class]="'ant-tour-description ' + (classNames.description ?? '')"
+          [style]="slotStyles.description"
+        >
+          <ng-container *nzStringTemplateOutlet="activeStep.description; context: templateContext; let description">
+            {{ description }}
+          </ng-container>
+        </div>
+      }
+      <div [class]="'ant-tour-footer ' + (classNames.footer ?? '')" [style]="slotStyles.footer">
+        @if (templateContext.total > 1) {
+          <div [class]="'ant-tour-indicators ' + (classNames.indicators ?? '')" [style]="slotStyles.indicators">
+            @if (nzIndicatorsRender(); as indicators) {
+              <ng-container *ngTemplateOutlet="indicators; context: templateContext" />
+            } @else {
+              @for (step of nzSteps(); track $index) {
+                <span
+                  [class]="'ant-tour-indicator ' + (classNames.indicator ?? '')"
+                  [class.ant-tour-indicator-active]="$index === templateContext.current"
+                  [style]="slotStyles.indicator"
+                  aria-hidden="true"
+                ></span>
+              }
+            }
+          </div>
+        }
+        <div [class]="'ant-tour-actions ' + (classNames.actions ?? '')" [style]="slotStyles.actions">
+          @if (nzActionsRender(); as actions) {
+            <ng-container
+              *ngTemplateOutlet="
+                actions;
+                context: {
+                  $implicit: templateContext.current,
+                  current: templateContext.current,
+                  total: templateContext.total,
+                  defaultActions: defaultActions
+                }
+              "
+            />
+          } @else {
+            <ng-container *ngTemplateOutlet="defaultActions" />
+          }
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template #defaultActions>
+    @for (button of buttons(); track button.previous) {
+      @let primary = type() === 'primary';
+      @let buttonType = button.props?.type;
+      <button
+        nz-button
+        type="button"
+        [class]="button.className + ' ' + (button.props?.className ?? '')"
+        [style]="button.props?.style"
+        [nzType]="buttonType === undefined ? (button.previous || primary ? 'default' : 'primary') : buttonType"
+        [nzSize]="button.props?.size ?? 'small'"
+        [nzShape]="button.props?.shape ?? null"
+        [nzGhost]="button.props?.ghost ?? (button.previous && primary)"
+        [nzDanger]="button.props?.danger ?? false"
+        [disabled]="button.props?.disabled ?? false"
+        (click)="clickAction(button.previous, $event)"
+      >
+        <ng-container *nzStringTemplateOutlet="button.props?.children ?? button.label; context: context(); let label">
+          {{ label }}
+        </ng-container>
+      </button>
+    }
+  </ng-template>
+}

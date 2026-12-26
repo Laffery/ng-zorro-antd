@@ -192,6 +192,13 @@ export default {
     refresh: '点击刷新',
     scanned: '已扫描'
   },
+  Tour: {
+    tour: '漫游式引导',
+    next: '下一步',
+    previous: '上一步',
+    finish: '完成',
+    close: '关闭'
+  },
   CheckList: {
     checkList: '任务清单',
     checkListFinish: '你已成功完成任务清单！',

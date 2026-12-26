@@ -1,0 +1,70 @@
+<div
+  #layer
+  class="ant-tour-layer"
+  [class.ant-tour-layer-inline]="options().getPopupContainer === false"
+  [class.ant-tour-layer-masked]="options().mask"
+  [attr.dir]="direction()"
+  [style.z-index]="options().zIndex"
+>
+  <div
+    [class]="'ant-tour-mask ' + options().maskClass"
+    [style]="options().maskStyle"
+    [style.pointer-events]="
+      options().maskStyle['pointer-events'] ??
+      options().maskStyle['pointerEvents'] ??
+      (highlightInteractive() ? 'none' : 'auto')
+    "
+    aria-hidden="true"
+  >
+    @if (options().mask) {
+      <svg width="100%" height="100%" focusable="false">
+        <defs>
+          <mask [attr.id]="maskId" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect width="100%" height="100%" fill="white" />
+            @if (highlight(); as hole) {
+              <rect
+                class="ant-tour-highlight"
+                [attr.x]="hole.left"
+                [attr.y]="hole.top"
+                [attr.width]="hole.width"
+                [attr.height]="hole.height"
+                [attr.rx]="hole.radius"
+                fill="black"
+              />
+            }
+          </mask>
+        </defs>
+        <rect width="100%" height="100%" [attr.fill]="maskColor()" [attr.mask]="'url(#' + maskId + ')'" />
+        @if (highlightInteractive()) {
+          <path [attr.d]="outsidePath()" fill="transparent" fill-rule="evenodd" pointer-events="fill" />
+        }
+      </svg>
+    }
+  </div>
+  <div
+    #panel
+    tabindex="-1"
+    role="dialog"
+    [class]="'ant-tour ant-tour-placement-' + (layout()?.panel?.placement ?? 'center') + ' ' + options().rootClass"
+    [attr.aria-modal]="blocksOutside() && !highlightInteractive() ? 'true' : null"
+    [attr.aria-labelledby]="options().titleId"
+    [attr.aria-describedby]="options().descriptionId"
+    [attr.aria-label]="options().titleId ? null : options().label"
+    [attr.inert]="layout() ? null : ''"
+    [style]="options().rootStyle"
+    [style.left.px]="layout()?.panel.left"
+    [style.top.px]="layout()?.panel.top"
+  >
+    @if (layout(); as position) {
+      @if (options().arrow && position.panel.placement !== 'center') {
+        <div
+          class="ant-tour-arrow"
+          aria-hidden="true"
+          [style.left.px]="position.panel.arrowX"
+          [style.top.px]="position.panel.arrowY"
+        ></div>
+      }
+    }
+    <ng-container *ngTemplateOutlet="content()" />
+  </div>
+</div>

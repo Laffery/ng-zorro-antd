@@ -196,6 +196,13 @@ export default {
     refresh: 'Refresh',
     scanned: 'Scanned'
   },
+  Tour: {
+    tour: 'Tour',
+    next: 'Next',
+    previous: 'Previous',
+    finish: 'Finish',
+    close: 'Close'
+  },
   CheckList: {
     checkList: 'Check List',
     checkListFinish: 'You have successfully completed the list!',

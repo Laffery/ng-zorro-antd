@@ -1,0 +1,229 @@
+@import '../../style/themes/index';
+@import '../../style/mixins/index';
+
+@tour-prefix-cls: ~'@{ant-prefix}-tour';
+
+nz-tour-overlay {
+  display: contents;
+}
+
+html:has(> body > .@{tour-prefix-cls}-layer-masked) {
+  overflow: hidden;
+}
+
+.@{tour-prefix-cls}-layer {
+  position: fixed;
+  z-index: @zindex-tour;
+  inset: 0;
+  pointer-events: none;
+
+  &-inline {
+    position: absolute;
+  }
+}
+
+.@{tour-prefix-cls}-mask {
+  position: absolute;
+  inset: 0;
+
+  > svg {
+    display: block;
+  }
+}
+
+.@{tour-prefix-cls} {
+  .reset-component();
+
+  --tour-background: @popover-background;
+
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  min-width: min(180px, calc(100% - 16px));
+  max-width: min(@tour-width, calc(100% - 16px));
+  color: @text-color;
+  pointer-events: auto;
+
+  // Keep the panel measurable without transitioning the visibility of its controls.
+  &[inert] {
+    opacity: 0;
+  }
+
+  &-section {
+    position: relative;
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    text-align: start;
+    overflow-wrap: anywhere;
+    background: var(--tour-background);
+    border-radius: @tour-border-radius;
+    box-shadow: @box-shadow-base;
+  }
+
+  &-arrow {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background: var(--tour-background);
+    transform: translate(-50%, -50%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  &-close {
+    position: absolute;
+    top: @padding-sm;
+    inset-inline-end: @padding-sm;
+    display: grid;
+    width: @tour-close-size;
+    height: @tour-close-size;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: @border-radius-sm;
+    cursor: pointer;
+    place-items: center;
+
+    &:hover {
+      background: @item-hover-bg;
+    }
+  }
+
+  &:focus-visible,
+  &-close:focus-visible,
+  &-actions .@{ant-prefix}-btn:focus-visible {
+    outline: 2px solid @text-color;
+    outline-offset: 2px;
+  }
+
+  &-cover {
+    padding: calc(@padding-sm + @tour-close-size + @padding-xs) @padding-md 0;
+
+    img,
+    video {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  &-header {
+    padding: @padding-md calc(@padding-md + @tour-close-size) @padding-xs @padding-md;
+    padding-inline: @padding-md calc(@padding-md + @tour-close-size);
+  }
+
+  &-title {
+    font-weight: 600;
+  }
+
+  &-description {
+    padding: 0 @padding-md;
+  }
+
+  &-section:has(> &-close):not(:has(> &-cover, > &-header)) {
+    padding-top: calc(@padding-sm + @tour-close-size + @padding-xs);
+  }
+
+  &-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @margin-xs;
+    align-items: center;
+    justify-content: space-between;
+    padding: @padding-xs @padding-md @padding-md;
+  }
+
+  &-indicators,
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @margin-xs;
+    align-items: center;
+  }
+
+  &-actions {
+    margin-inline-start: auto;
+  }
+
+  &-indicator {
+    width: 6px;
+    height: 6px;
+    color: @text-color-secondary;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+
+    &-active {
+      color: @primary-color;
+      background: currentcolor;
+    }
+  }
+
+  &-prev-btn.@{ant-prefix}-btn-default:not(
+      :disabled,
+      .@{ant-prefix}-btn-dangerous,
+      .@{ant-prefix}-btn-background-ghost
+    ):is(:hover, :focus, :active) {
+    color: @btn-default-color;
+    border-color: currentcolor;
+  }
+
+  &-next-btn.@{ant-prefix}-btn-primary:not(
+      :disabled,
+      .@{ant-prefix}-btn-dangerous,
+      .@{ant-prefix}-btn-background-ghost
+    ) {
+    color: #fff;
+    background: @tour-primary-background;
+    border-color: @tour-primary-background;
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+  }
+
+  &-primary {
+    --tour-background: @tour-primary-background;
+
+    color: #fff;
+
+    .@{tour-prefix-cls}-close:focus-visible,
+    .@{tour-prefix-cls}-actions .@{ant-prefix}-btn:focus-visible {
+      outline-color: #fff;
+    }
+
+    .@{tour-prefix-cls}-indicator {
+      color: #fff;
+    }
+
+    .@{tour-prefix-cls}-close:hover,
+    .@{tour-prefix-cls}-prev-btn.@{ant-prefix}-btn-default.@{ant-prefix}-btn-background-ghost:not(
+        :disabled,
+        .@{ant-prefix}-btn-dangerous
+      ):hover {
+      color: #fff;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .@{tour-prefix-cls}-prev-btn.@{ant-prefix}-btn-default.@{ant-prefix}-btn-background-ghost:not(
+        :disabled,
+        .@{ant-prefix}-btn-dangerous
+      ) {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .@{tour-prefix-cls}-next-btn.@{ant-prefix}-btn-default:not(
+        :disabled,
+        .@{ant-prefix}-btn-dangerous,
+        .@{ant-prefix}-btn-background-ghost
+      ) {
+      color: @tour-primary-background;
+      background: #fff;
+      border-color: transparent;
+
+      &:hover {
+        background: #f0f0f0;
+      }
+    }
+  }
+}
