@@ -339,6 +339,7 @@ export class NzInputNumberComponent implements OnInit, ControlValueAccessor {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.stopAutoStep());
 
     afterNextRender(() => {
       const hostRef = this.hostRef();

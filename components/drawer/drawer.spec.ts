@@ -227,6 +227,23 @@ describe('NzDrawerComponent', () => {
       expect(component.triggerVisible).toHaveBeenCalledWith(false);
     });
 
+    it('should focus the drawer again after closing it with Escape', async () => {
+      vi.useFakeTimers();
+      const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+      trigger.focus();
+      trigger.click();
+      await flushDrawerAnimation(fixture);
+      expect(document.activeElement).toBe(getDrawerCloseButton());
+
+      dispatchKeyboardEvent(document.activeElement!, 'keydown', ESCAPE);
+      await flushDrawerAnimation(fixture);
+      expect(document.activeElement).toBe(trigger);
+
+      trigger.click();
+      await flushDrawerAnimation(fixture);
+      expect(document.activeElement).toBe(getDrawerCloseButton());
+    });
+
     it('should disabled ESC keydown', () => {
       expect(component.triggerVisible).toHaveBeenCalledTimes(1);
       component.open();

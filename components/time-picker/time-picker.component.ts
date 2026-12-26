@@ -336,12 +336,7 @@ export class NzTimePickerComponent implements ControlValueAccessor, OnInit, Afte
   onFocus(value: boolean): void {
     this.focused = value;
     if (!value) {
-      if (this.checkTimeValid(this.value)) {
-        this.setCurrentValueAndClose();
-      } else {
-        this.setValue(this.preValue);
-        this.close();
-      }
+      this.setCurrentValueAndClose();
     }
   }
 
@@ -387,12 +382,12 @@ export class NzTimePickerComponent implements ControlValueAccessor, OnInit, Afte
   }
 
   setCurrentValueAndClose(): void {
-    if (this.hasConfirmed || !this.nzNeedConfirm()) {
+    if ((this.hasConfirmed || !this.nzNeedConfirm()) && this.checkTimeValid(this.value)) {
       this.emitValue(this.value);
-      this.hasConfirmed = false;
     } else {
       this.setValue(this.preValue);
     }
+    this.hasConfirmed = false;
     this.close();
   }
 

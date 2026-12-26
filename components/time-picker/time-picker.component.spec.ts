@@ -321,6 +321,26 @@ describe('time-picker', () => {
       expect(input.value).not.toEqual('invalid');
     });
 
+    it('should revert a typed disabled hour when pressing Enter', async () => {
+      const original = new Date('2020-03-27T13:49:54');
+      testComponent.date.set(original);
+      testComponent.disabledHours.set(() => [20]);
+      await stabilize(fixture);
+      const onChange = vi.spyOn(testComponent, 'onChange');
+      const input = getPickerInput(fixture.debugElement);
+      dispatchMouseEvent(input, 'click');
+      await stabilize(fixture);
+      typeInElement('20:10:30', input);
+      fixture.detectChanges();
+      input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+      await stabilize(fixture);
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(testComponent.date()).toEqual(original);
+      expect(input.value).toBe('13:49:54');
+      expect(testComponent.open()).toBe(false);
+    });
+
     it('should set new value when tabbing out with valid input', () => {
       const onChange = vi.spyOn(testComponent, 'onChange');
       testComponent.date.set(new Date('2020-03-27T13:49:54.917'));
@@ -1003,6 +1023,7 @@ describe('finalVariant', () => {
       [(nzOpen)]="open"
       (nzOpenChange)="openChange($event)"
       [nzDisabled]="disabled()"
+      [nzDisabledHours]="disabledHours()"
       [nzInputReadOnly]="nzInputReadOnly()"
       [nzUse12Hours]="use12Hours()"
       [nzSuffixIcon]="nzSuffixIcon()"
@@ -1019,6 +1040,7 @@ export class NzTestTimePickerComponent {
   readonly autoFocus = signal(false);
   readonly date = signal<Date | string | null>(new Date());
   readonly disabled = signal(false);
+  readonly disabledHours = signal<(() => number[]) | undefined>(undefined);
   readonly nzInputReadOnly = signal(false);
   readonly use12Hours = signal(false);
   readonly nzSuffixIcon = signal<string>('close-circle');

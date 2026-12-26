@@ -192,6 +192,34 @@ describe('pagination', () => {
         expect(testComponent.pageSizeChange).toHaveBeenCalledTimes(1);
       });
 
+      it('should move to the last page when the bound page size reduces the page count', async () => {
+        testComponent.pageIndex.set(5);
+        fixture.detectChanges();
+        testComponent.pageSize.set(20);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(testComponent.pageIndex()).toBe(3);
+        expect(testComponent.pageIndexChange).toHaveBeenCalledExactlyOnceWith(3);
+        expect(testComponent.pageSizeChange).not.toHaveBeenCalled();
+        expect(paginationElement.querySelector<HTMLButtonElement>('.ant-pagination-next button')!.disabled).toBe(true);
+      });
+
+      it('should keep a page chosen by the parent before a pending page correction runs', async () => {
+        testComponent.pageIndex.set(5);
+        fixture.detectChanges();
+        testComponent.total.set(45);
+        testComponent.pageSize.set(20);
+        fixture.detectChanges();
+        testComponent.pageIndex.set(1);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(testComponent.pageIndex()).toBe(1);
+        expect(testComponent.pageIndexChange).not.toHaveBeenCalled();
+      });
+
       it('should showQuickJumper work', () => {
         testComponent.showQuickJumper.set(true);
         fixture.detectChanges();

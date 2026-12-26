@@ -559,6 +559,7 @@ export class NzDrawerComponent<T extends {} = NzSafeAny, R = NzSafeAny, D extend
     }
     if (this.focusTrap) {
       this.focusTrap.destroy();
+      this.focusTrap = undefined;
     }
   }
 }

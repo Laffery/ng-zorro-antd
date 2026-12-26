@@ -149,11 +149,15 @@ export class NzPaginationComponent implements OnInit, OnChanges {
   }
 
   onTotalChange(total: number): void {
-    const lastIndex = this.getLastIndex(total, this.nzPageSize);
+    const { nzTotal, nzPageSize } = this;
+    const lastIndex = this.getLastIndex(total, nzPageSize);
     if (this.nzPageIndex > lastIndex) {
       Promise.resolve().then(() => {
-        this.onPageIndexChange(lastIndex);
-        this.cdr.markForCheck();
+        // A new total or page size schedules its own check. Respect a page already reset by the parent.
+        if (this.nzTotal === nzTotal && this.nzPageSize === nzPageSize && this.nzPageIndex > lastIndex) {
+          this.onPageIndexChange(lastIndex);
+          this.cdr.markForCheck();
+        }
       });
     }
   }
@@ -186,7 +190,7 @@ export class NzPaginationComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     const { nzHideOnSinglePage, nzTotal, nzPageSize, nzSize } = changes;
-    if (nzTotal) {
+    if (nzTotal || nzPageSize) {
       this.total$.next(this.nzTotal);
     }
     if (nzHideOnSinglePage || nzTotal || nzPageSize) {

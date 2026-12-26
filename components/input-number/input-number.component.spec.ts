@@ -93,6 +93,22 @@ describe('input-number', () => {
     expect(component.value).toBe(1);
   });
 
+  it('should stop auto-stepping when destroyed while the handler is held down', () => {
+    vi.useFakeTimers();
+    const formatter = vi.fn((value: number) => String(value));
+    component.formatter.set(formatter);
+    fixture.detectChanges();
+    const handler = hostElement.querySelector('.ant-input-number-handler-up')!;
+    handler.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    vi.advanceTimersByTime(600);
+    expect(component.value).toBe(2);
+
+    fixture.destroy();
+    formatter.mockClear();
+    vi.advanceTimersByTime(1000);
+    expect(formatter).not.toHaveBeenCalled();
+  });
+
   it('should be update value through the handler with floating numbers', () => {
     component.step.set(0.1);
     fixture.detectChanges();
