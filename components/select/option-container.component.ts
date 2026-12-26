@@ -9,6 +9,7 @@ import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   AfterViewInit,
   Component,
+  DestroyRef,
   EventEmitter,
   inject,
   Input,
@@ -99,6 +100,7 @@ import { NzSelectItemInterface, NzSelectModeType } from './select.types';
   ]
 })
 export class NzOptionContainerComponent implements OnChanges, AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly ngZone = inject(NgZone);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -167,7 +169,8 @@ export class NzOptionContainerComponent implements OnChanges, AfterViewInit {
 
   ngAfterViewInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.ngZone.runOutsideAngular(() => setTimeout(() => this.scrollToActivatedValue()));
+      const timer = this.ngZone.runOutsideAngular(() => setTimeout(() => this.scrollToActivatedValue()));
+      this.destroyRef.onDestroy(() => clearTimeout(timer));
     }
   }
 }

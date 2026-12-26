@@ -130,6 +130,21 @@ describe('select', () => {
       );
     });
 
+    it('should not call compareWith after the open select is destroyed', () => {
+      vi.useFakeTimers();
+      const compareWith = vi.fn((a: unknown, b: unknown) => a === b);
+      component.compareWith.set(compareWith);
+      component.listOfOption.set([{ nzValue: 1, nzLabel: 'One' }]);
+      component.nzOpen.set(true);
+      fixture.detectChanges();
+      expect(overlayContainerElement.querySelector('nz-option-container')).not.toBeNull();
+
+      fixture.destroy();
+      compareWith.mockClear();
+      vi.advanceTimersByTime(0);
+      expect(compareWith).not.toHaveBeenCalled();
+    });
+
     it('should ngModelChange trigger when click option', async () => {
       component.listOfOption.set([
         { nzValue: 'test_01', nzLabel: 'test_01' },
@@ -590,6 +605,22 @@ describe('select', () => {
       await flushChanges();
       expect(component.openChange).toHaveBeenCalledWith(false);
       expect(component.openChange).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      { state: 'disabled', options: [{ nzValue: 'disabled', nzLabel: 'Disabled', nzDisabled: true }] },
+      { state: 'missing', options: [] }
+    ])('should allow TAB to leave when nzSelectOnTab is true and the active option is $state', ({ options }) => {
+      component.nzSelectOnTab.set(true);
+      component.listOfOption.set(options);
+      component.nzOpen.set(true);
+      fixture.detectChanges();
+
+      const inputElement = selectElement.querySelector('input')!;
+      const event = dispatchKeyboardEvent(inputElement, 'keydown', TAB, inputElement);
+      expect(component.valueChange).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+      expect(component.nzOpen()).toBe(false);
     });
 
     it('should close select and keep the same value on TAB when nzSelectOnTab is default(false)', async () => {

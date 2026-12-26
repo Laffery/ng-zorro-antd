@@ -288,6 +288,30 @@ describe('tooltip', () => {
       expect(overlayContainerElement.textContent).not.toContain(featureKey);
     });
 
+    it('should cancel a pending hover open when switching to manual control', () => {
+      component.trigger.set('hover');
+      fixture.detectChanges();
+      dispatchMouseEvent(component.titleTemplate.nativeElement, 'mouseenter');
+
+      component.trigger.set(null);
+      waitingForTooltipToggling();
+      expect(overlayContainerElement.querySelector('.ant-tooltip')).toBeNull();
+    });
+
+    it('should cancel a pending hover close when switching to manual control', () => {
+      component.trigger.set('hover');
+      fixture.detectChanges();
+      const triggerElement = component.titleTemplate.nativeElement;
+      dispatchMouseEvent(triggerElement, 'mouseenter');
+      waitingForTooltipToggling();
+      expect(overlayContainerElement.querySelector('.ant-tooltip')).not.toBeNull();
+
+      dispatchMouseEvent(triggerElement, 'mouseleave');
+      component.trigger.set(null);
+      waitingForTooltipToggling();
+      expect(overlayContainerElement.querySelector('.ant-tooltip')).not.toBeNull();
+    });
+
     it('should support changing position', () => {
       const tooltipComponent = component.titleStringDirective.component!;
 

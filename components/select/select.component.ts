@@ -510,6 +510,7 @@ export class NzSelectComponent implements ControlValueAccessor, OnInit, AfterCon
     const activatedIndex = listOfFilteredOptionNotDisabled.findIndex(item =>
       this.compareWith(item.nzValue, this.activatedValue)
     );
+    const hasActiveOption = isNotNil(this.activatedValue) && activatedIndex !== -1;
     switch (e.keyCode) {
       case UP_ARROW:
         e.preventDefault();
@@ -530,7 +531,7 @@ export class NzSelectComponent implements ControlValueAccessor, OnInit, AfterCon
       case ENTER:
         e.preventDefault();
         if (this.nzOpen) {
-          if (isNotNil(this.activatedValue) && activatedIndex !== -1) {
+          if (hasActiveOption) {
             this.onItemClick(this.activatedValue);
           }
         } else {
@@ -544,13 +545,9 @@ export class NzSelectComponent implements ControlValueAccessor, OnInit, AfterCon
         }
         break;
       case TAB:
-        if (this.nzSelectOnTab) {
-          if (this.nzOpen) {
-            e.preventDefault();
-            if (isNotNil(this.activatedValue)) {
-              this.onItemClick(this.activatedValue);
-            }
-          }
+        if (this.nzSelectOnTab && this.nzOpen && hasActiveOption) {
+          e.preventDefault();
+          this.onItemClick(this.activatedValue);
         } else {
           this.setOpenState(false);
         }

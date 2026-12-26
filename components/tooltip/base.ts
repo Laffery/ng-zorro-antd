@@ -167,6 +167,7 @@ export abstract class NzTooltipBaseDirective implements AfterViewInit, OnChanges
     const { trigger } = changes;
 
     if (trigger && !trigger.isFirstChange()) {
+      this.clearTogglingTimer();
       this.registerTriggers();
     }
 
