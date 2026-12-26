@@ -209,6 +209,23 @@ describe('dropdown', () => {
     expect(overlayContainerElement.querySelector<HTMLElement>('.ant-dropdown')!.style.color).toBe('rgb(0, 0, 0)');
   });
 
+  it('should respect an initially visible hover dropdown until Escape is pressed', async () => {
+    const fixture = TestBed.createComponent(NzTestDropdownVisibleComponent);
+    const { visible, triggerVisible } = fixture.componentInstance;
+    visible.set(true);
+    await stabilize(fixture, 300);
+
+    expect(overlayContainerElement.querySelector('.ant-dropdown')).not.toBeNull();
+    expect(visible()).toBe(true);
+    expect(triggerVisible).not.toHaveBeenCalled();
+
+    dispatchKeyboardEvent(document.body, 'keydown', ESCAPE);
+    await stabilize(fixture, 300);
+    expect(overlayContainerElement.querySelector('.ant-dropdown')).toBeNull();
+    expect(visible()).toBe(false);
+    expect(triggerVisible).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
   it('should nzVisible & nzClickHide work', async () => {
     const fixture = TestBed.createComponent(NzTestDropdownVisibleComponent);
     fixture.detectChanges();

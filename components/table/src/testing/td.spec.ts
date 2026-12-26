@@ -10,6 +10,7 @@ import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 
 import { updateNonSignalsInput } from 'ng-zorro-antd/core/testing';
+import { en_US, NzI18nService } from 'ng-zorro-antd/i18n';
 import { NzTdAddOnComponent, NzTableModule } from 'ng-zorro-antd/table';
 
 describe('nz-td', () => {
@@ -98,6 +99,28 @@ describe('nz-td', () => {
       'ant-table-row-expand-icon-expanded'
     );
     expect(testComponent.expandChange).toHaveBeenCalledTimes(0);
+  });
+
+  it('should expose the row expansion state and the localized action on the expand button', () => {
+    const i18n = TestBed.inject(NzI18nService);
+    const button = td.nativeElement.querySelector('.ant-table-row-expand-icon') as HTMLButtonElement;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-label')).toBe(i18n.getLocale().Table.expand);
+
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-label')).toBe(i18n.getLocale().Table.collapse);
+
+    i18n.setLocale(en_US);
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-label')).toBe(en_US.Table.collapse);
+
+    i18n.setLocale({ ...en_US, locale: 'test', Table: {} });
+    testComponent.expand.set(false);
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-label')).toBe(en_US.Table.expand);
   });
 
   it('should click expand work', () => {

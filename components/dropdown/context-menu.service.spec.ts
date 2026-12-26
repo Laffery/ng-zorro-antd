@@ -84,7 +84,7 @@ describe('context-menu', () => {
     expect(overlayContainerElement.textContent).toContain('1st menu item');
   });
 
-  it('should dropdown close when scroll', async () => {
+  it('should close on scroll and stop handling document events', async () => {
     const scrolledSubject = new Subject<void>();
     const fixture = createComponent(NzTestDropdownContextMenuComponent, [
       { provide: ScrollDispatcher, useFactory: () => ({ scrolled: () => scrolledSubject }) }
@@ -100,6 +100,11 @@ describe('context-menu', () => {
     scrolledSubject.next();
     await stabilize(fixture);
     expect(overlayContainerElement.textContent).toBe('');
+
+    const closeSpy = vi.spyOn(component.nzContextMenuService, 'close');
+    dispatchEvent(document.body, createKeyboardEvent('keydown', ESCAPE, undefined, 'Escape'));
+    document.body.click();
+    expect(closeSpy).not.toHaveBeenCalled();
   });
 
   it('should backdrop work with click', async () => {

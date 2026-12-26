@@ -3,6 +3,7 @@
  * found in the LICENSE file at https://github.com/NG-ZORRO/ng-zorro-antd/blob/master/LICENSE
  */
 
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ApplicationRef, Component, DebugElement, signal, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -19,6 +20,24 @@ describe('nz-th', () => {
     TestBed.configureTestingModule({
       providers: [provideNzIconsTesting(), provideNzNoAnimation()]
     });
+  });
+
+  it('should clear the open filter menu and active state when nzFilters becomes empty', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(NzThTestTableDefaultFilterComponent);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('.ant-table-filter-trigger') as HTMLElement;
+    expect(trigger.classList).toContain('active');
+    trigger.click();
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+    const menu = TestBed.inject(OverlayContainer).getContainerElement().querySelector('.ant-table-filter-dropdown')!;
+    expect(menu.querySelectorAll('li')).toHaveLength(2);
+
+    fixture.componentInstance.nameList.set([]);
+    fixture.detectChanges();
+    expect(menu.querySelectorAll('li')).toHaveLength(0);
+    expect(trigger.classList).not.toContain('active');
   });
 
   describe('nz-th addon in nz-table', () => {
@@ -170,7 +189,7 @@ interface ItemData {
     <nz-table #filterTable [nzData]="displayData">
       <thead (nzSortOrderChange)="sort($any($event))">
         <tr>
-          <th nzColumnKey="name" [nzFilters]="nameList" (nzFilterChange)="filter($event, searchAddress)">Name</th>
+          <th nzColumnKey="name" [nzFilters]="nameList()" (nzFilterChange)="filter($event, searchAddress)">Name</th>
           <th nzColumnKey="age">Age</th>
           <th
             nzColumnKey="address"
@@ -195,10 +214,10 @@ interface ItemData {
   `
 })
 export class NzThTestTableDefaultFilterComponent {
-  nameList = [
+  readonly nameList = signal([
     { text: 'Joe', value: 'Joe', byDefault: true },
     { text: 'Jim', value: 'Jim' }
-  ];
+  ]);
   addressList = [
     { text: 'London', value: 'London', byDefault: true },
     { text: 'Sidney', value: 'Sidney' }

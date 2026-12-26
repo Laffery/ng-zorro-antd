@@ -55,7 +55,10 @@ export class NzContextMenuService {
       scrollStrategy: createCloseScrollStrategy(this.injector)
     });
 
-    this.closeSubscription = new Subscription();
+    this.closeSubscription = this.overlayRef.detachments().subscribe(() => {
+      this.overlayRef = null;
+      this.closeSubscription.unsubscribe();
+    });
 
     this.closeSubscription.add(nzDropdownMenuComponent.descendantMenuItemClick$.subscribe(() => this.close()));
 
@@ -78,13 +81,10 @@ export class NzContextMenuService {
   }
 
   close(clear: boolean = false): void {
-    if (this.overlayRef) {
-      this.overlayRef.detach();
-      if (clear) {
-        this.overlayRef.dispose();
-      }
-      this.overlayRef = null;
-      this.closeSubscription.unsubscribe();
+    const overlayRef = this.overlayRef;
+    overlayRef?.detach();
+    if (clear) {
+      overlayRef?.dispose();
     }
   }
 }

@@ -129,7 +129,8 @@ export class NzDropdownDirective implements AfterViewInit, OnChanges {
       const domTriggerVisible$ = merge(visibleStateByTrigger$, descendantMenuItemClick$, this.overlayClose$).pipe(
         filter(() => !this.nzDisabled)
       );
-      const visible$ = merge(this.inputVisible$, domTriggerVisible$);
+      // Let the initial nzVisible input take precedence over the menu's initial mouse state.
+      const visible$ = merge(domTriggerVisible$, this.inputVisible$);
       combineLatest([visible$, this.nzDropdownMenu.isChildSubMenuOpen$])
         .pipe(
           map(([visible, sub]) => visible || sub),
