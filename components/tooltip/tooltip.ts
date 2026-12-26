@@ -3,18 +3,28 @@
  * found in the LICENSE file at https://github.com/NG-ZORRO/ng-zorro-antd/blob/master/LICENSE
  */
 
+import { addAriaReferencedId, removeAriaReferencedId } from '@angular/cdk/a11y';
+import { ContentObserver } from '@angular/cdk/observers';
 import { OverlayModule } from '@angular/cdk/overlay';
 import {
+  AfterRenderRef,
+  afterNextRender,
   booleanAttribute,
   Component,
   Directive,
   ElementRef,
   EventEmitter,
   Input,
+  input,
   Output,
+  signal,
+  SimpleChanges,
   ViewEncapsulation
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { animationFrameScheduler, auditTime, filter, fromEvent, merge, Subscription, takeUntil } from 'rxjs';
 
+import { NzResizeObserver } from 'ng-zorro-antd/cdk/resize-observer';
 import { NzNoAnimationDirective, withAnimationCheck } from 'ng-zorro-antd/core/animation';
 import { isPresetColor, NzPresetColor } from 'ng-zorro-antd/core/color';
 import { NzOutletModule } from 'ng-zorro-antd/core/outlet';
@@ -28,12 +38,13 @@ import {
   NzTooltipTrigger,
   PropertyMapping
 } from './base';
+import { isTextOverflowing } from './overflow';
 
 @Directive({
   selector: '[nz-tooltip]',
   exportAs: 'nzTooltip',
   host: {
-    '[class.ant-tooltip-open]': 'visible'
+    '[class.ant-tooltip-open]': 'nzTooltipTriggerWhenOverflow() ? overflowVisible() : visible'
   }
 })
 export class NzTooltipDirective extends NzTooltipBaseDirective {
@@ -51,6 +62,7 @@ export class NzTooltipDirective extends NzTooltipBaseDirective {
   @Input('nzTooltipOverlayStyle') override overlayStyle?: NgStyleInterface;
   @Input({ alias: 'nzTooltipArrowPointAtCenter', transform: booleanAttribute }) override arrowPointAtCenter?: boolean;
   @Input() nzTooltipColor?: string;
+  readonly nzTooltipTriggerWhenOverflow = input(false, { transform: booleanAttribute });
 
   override directiveContent?: NzTSType | null = null;
   override content?: NzTSType | null = null;
@@ -58,16 +70,107 @@ export class NzTooltipDirective extends NzTooltipBaseDirective {
 
   @Output('nzTooltipVisibleChange') override readonly visibleChange = new EventEmitter<boolean>();
 
+  protected readonly overflowVisible = signal(false);
+  private pendingShow?: AfterRenderRef;
+  private overflowSubscription?: Subscription;
+
   constructor() {
     super(NzTooltipComponent);
+  }
+
+  override ngOnChanges(changes: SimpleChanges): void {
+    super.ngOnChanges(changes);
+    if (!changes.visible && !changes.nzTooltipTriggerWhenOverflow) {
+      return;
+    }
+
+    this.pendingShow?.destroy();
+    this.pendingShow = undefined;
+    if (!this.nzTooltipTriggerWhenOverflow()) {
+      this.overflowSubscription?.unsubscribe();
+      return;
+    }
+
+    // An input can change before Angular has rendered the corresponding host text.
+    if (this.visible || this.component?.nzVisible) {
+      this.pendingShow = afterNextRender(
+        () => {
+          this.pendingShow = undefined;
+          const wasVisible = this.component?.nzVisible;
+          this.show();
+          // A rejected two-way binding needs a correction. An open tooltip already emits on hide.
+          if (this.visible && !wasVisible && !this.component?.nzVisible) {
+            this.visibleChange.emit(false);
+          }
+        },
+        { injector: this.hostView.injector }
+      );
+    }
+  }
+
+  override show(): void {
+    if (!this.nzTooltipTriggerWhenOverflow()) {
+      super.show();
+      return;
+    }
+
+    const host: HTMLElement = this.elementRef.nativeElement;
+    if (!this.component || isTooltipEmpty(this._title) || !isTextOverflowing(host)) {
+      this.hide();
+      return;
+    }
+
+    super.show();
+    if (this.component.nzVisible && !this.overflowVisible()) {
+      this.observeOverflow(host, this.component);
+    }
+  }
+
+  override hide(): void {
+    this.pendingShow?.destroy();
+    this.pendingShow = undefined;
+    super.hide();
   }
 
   protected override getProxyPropertyMap(): PropertyMapping {
     return {
       ...super.getProxyPropertyMap(),
+      // Defer controlled opens to show() so they cannot bypass the overflow check.
+      visible: ['nzVisible', () => (this.nzTooltipTriggerWhenOverflow() && this._visible ? undefined : this._visible)],
       nzTooltipColor: ['nzColor', () => this.nzTooltipColor],
       titleContext: ['nzTitleContext', () => this.titleContext]
     };
+  }
+
+  private observeOverflow(host: HTMLElement, component: NzTooltipBaseComponent): void {
+    const injector = this.hostView.injector;
+    const pane = component.overlay.overlayRef.overlayElement;
+    this.overflowVisible.set(true);
+    this.renderer.setAttribute(pane, 'role', 'tooltip');
+    addAriaReferencedId(host, 'aria-describedby', pane.id);
+
+    this.overflowSubscription = merge(
+      injector.get(NzResizeObserver).observe(host),
+      injector.get(ContentObserver).observe(host),
+      fromEvent(host.ownerDocument.fonts, 'loadingdone')
+    )
+      .pipe(
+        auditTime(0, animationFrameScheduler),
+        takeUntil(component.nzVisibleChange.pipe(filter(visible => !visible))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        if (!isTextOverflowing(host)) {
+          this.hide();
+        }
+      });
+
+    this.overflowSubscription.add(() => {
+      this.overflowSubscription = undefined;
+      this.overflowVisible.set(false);
+      this.renderer.removeAttribute(pane, 'role');
+      removeAriaReferencedId(host, 'aria-describedby', pane.id);
+    });
   }
 }
 
