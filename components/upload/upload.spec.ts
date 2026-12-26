@@ -10,7 +10,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef, Component, DebugElement, TemplateRef, ViewChild, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Observable, Observer, of, throwError } from 'rxjs';
+import { Observable, Observer, of, Subject, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 
 import { vi } from 'vitest';
@@ -1294,6 +1294,31 @@ describe('upload', () => {
         expect(comp.options.onProgress).toHaveBeenCalled();
         expect(comp.options.onStart).toHaveBeenCalled();
         expect(comp.options.onSuccess).toHaveBeenCalled();
+      });
+
+      it('should not start an upload when the action resolves after destruction', () => {
+        const action = new Subject<string>();
+        comp.options.action = () => action;
+        comp.uploadFiles(PNG_SMALL.target.files);
+        expect(action.observed).toBe(true);
+
+        fixture.destroy();
+        action.next('/late-upload');
+        http.expectNone('/late-upload');
+        expect(action.observed).toBe(false);
+      });
+
+      it('should unsubscribe from pending filters and beforeUpload on destruction', () => {
+        const files = new Subject<NzUploadFile[]>();
+        const approval = new Subject<boolean>();
+        comp.options.filters = [{ name: 'custom', fn: () => files }];
+        comp.options.beforeUpload = () => approval;
+        comp.uploadFiles(PNG_SMALL.target.files);
+        files.next([{ uid: '1', name: 'test.png' }]);
+        expect(approval.observed).toBe(true);
+
+        fixture.destroy();
+        expect([files.observed, approval.observed]).toEqual([false, false]);
       });
 
       it('should contain the parameters of http request', () => {

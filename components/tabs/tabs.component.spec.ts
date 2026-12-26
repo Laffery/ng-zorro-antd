@@ -799,6 +799,29 @@ describe('tabs', () => {
       element = fixture.nativeElement;
     });
 
+    it('should link each tab to its rendered panel and remove stale references', async () => {
+      await stabilize(fixture);
+      const tabs = element.querySelectorAll('[role="tab"]');
+      const firstPanel = element.querySelector('[role="tabpanel"]')!;
+      expect(document.getElementById(tabs[0].getAttribute('aria-controls')!)).toBe(firstPanel);
+      expect(document.getElementById(firstPanel.getAttribute('aria-labelledby')!)).toBe(tabs[0]);
+      expect(tabs[1].hasAttribute('aria-controls')).toBe(false);
+
+      fixture.componentInstance.selectedIndex.set(1);
+      await stabilize(fixture);
+      const panels = element.querySelectorAll('[role="tabpanel"]');
+      expect(panels).toHaveLength(2);
+      panels.forEach((panel, index) => {
+        expect(tabs[index].getAttribute('aria-controls')).toBe(panel.id);
+        expect(panel.getAttribute('aria-labelledby')).toBe(tabs[index].id);
+      });
+
+      fixture.componentInstance.destroyInactiveTabPane.set(true);
+      await stabilize(fixture);
+      expect(tabs[0].hasAttribute('aria-controls')).toBe(false);
+      expect(tabs[1].getAttribute('aria-controls')).toBe(element.querySelector('[role="tabpanel"]')!.id);
+    });
+
     it('should delay rendering and preserve DOM of tabpane', async () => {
       await stabilize(fixture, 32);
       expect(element.querySelectorAll('.ant-tabs-tabpane').length).toBe(1);

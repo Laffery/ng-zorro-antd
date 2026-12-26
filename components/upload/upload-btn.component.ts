@@ -151,7 +151,7 @@ export class NzUploadBtnComponent implements OnInit {
         );
       });
     }
-    filters$.subscribe({
+    filters$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: list => {
         list.forEach((file: NzUploadFile) => {
           this.attachUid(file);
@@ -186,7 +186,7 @@ export class NzUploadBtnComponent implements OnInit {
     };
 
     if (before instanceof Observable) {
-      before.subscribe({
+      before.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: successBeforeLoadHook,
         error: errorBeforeLoadHook
       });
@@ -275,7 +275,7 @@ export class NzUploadBtnComponent implements OnInit {
       }
     }
 
-    process$.subscribe(newFile => {
+    process$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(newFile => {
       args.postFile = newFile;
       const req$ = (opt.customRequest || this.xhr).call(this, args);
       if (!(req$ instanceof Subscription)) {

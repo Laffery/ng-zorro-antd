@@ -312,6 +312,7 @@ export class NzTreeComponent extends NzTreeBase implements OnInit, OnChanges, Co
       nzCheckStrictly,
       nzExpandAll,
       nzMultiple,
+      nzSearchFunc,
       nzSearchValue
     } = changes;
 
@@ -349,10 +350,11 @@ export class NzTreeComponent extends NzTreeBase implements OnInit, OnChanges, Co
       this.handleSelectedKeys(this.nzSelectedKeys, this.nzMultiple);
     }
 
-    if (nzSearchValue) {
-      if (!(nzSearchValue.firstChange && !this.nzSearchValue)) {
-        useDefaultExpandedKeys = false;
-        this.handleSearchValue(nzSearchValue.currentValue, this.nzSearchFunc);
+    const searchValueChanged = nzSearchValue && !(nzSearchValue.firstChange && !this.nzSearchValue);
+    if (searchValueChanged || (nzSearchFunc && this.nzSearchValue)) {
+      useDefaultExpandedKeys = false;
+      this.handleSearchValue(this.nzSearchValue, this.nzSearchFunc);
+      if (searchValueChanged) {
         this.nzSearchValueChange.emit(this.nzTreeService.formatEvent('search', null, null));
       }
     }

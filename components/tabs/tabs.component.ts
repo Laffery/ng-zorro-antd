@@ -6,7 +6,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { coerceNumberProperty } from '@angular/cdk/coercion';
-import { NgTemplateOutlet } from '@angular/common';
 import {
   AfterContentChecked,
   AfterContentInit,
@@ -97,11 +96,11 @@ let nextId = 0;
           >
             <div
               role="tab"
-              [id]="getTabContentId($index)"
+              [id]="getTabLabelId($index)"
               [attr.tabIndex]="getTabIndex(tab, $index)"
               [attr.aria-disabled]="tab.nzDisabled"
               [attr.aria-selected]="nzSelectedIndex === $index && !nzHideAll"
-              [attr.aria-controls]="getTabContentId($index)"
+              [attr.aria-controls]="shouldRenderPanel(tab, $index) ? getTabContentId($index) : null"
               [disabled]="tab.nzDisabled"
               [tab]="tab"
               [active]="nzSelectedIndex === $index"
@@ -134,31 +133,17 @@ let nextId = 0;
         [class.ant-tabs-content-right]="nzTabPosition === 'right'"
         [class.ant-tabs-content-animated]="tabPaneAnimated"
       >
-        @if (!nzHideAll) {
-          @for (tab of tabs; track tab) {
-            @if (tab.nzForceRender) {
-              <ng-template [ngTemplateOutlet]="tabpaneTmpl" />
-            } @else if (nzDestroyInactiveTabPane) {
-              @if (nzSelectedIndex === $index) {
-                <ng-template [ngTemplateOutlet]="tabpaneTmpl" />
-              }
-            } @else {
-              @if (nzSelectedIndex === $index || tab.hasBeenActive) {
-                <ng-template [ngTemplateOutlet]="tabpaneTmpl" />
-              }
-            }
-
-            <ng-template #tabpaneTmpl>
-              <div
-                role="tabpanel"
-                [id]="getTabContentId($index)"
-                [attr.aria-labelledby]="getTabContentId($index)"
-                nz-tab-body
-                [active]="nzSelectedIndex === $index"
-                [content]="tab.content"
-                [animated]="tabPaneAnimated"
-              ></div>
-            </ng-template>
+        @for (tab of tabs; track tab) {
+          @if (shouldRenderPanel(tab, $index)) {
+            <div
+              role="tabpanel"
+              [id]="getTabContentId($index)"
+              [attr.aria-labelledby]="getTabLabelId($index)"
+              nz-tab-body
+              [active]="nzSelectedIndex === $index"
+              [content]="tab.content"
+              [animated]="tabPaneAnimated"
+            ></div>
           }
         }
       </div>
@@ -181,7 +166,6 @@ let nextId = 0;
   },
   imports: [
     NzTabNavBarComponent,
-    NgTemplateOutlet,
     NzTabNavItemDirective,
     A11yModule,
     NzOutletModule,
@@ -448,6 +432,17 @@ export class NzTabsComponent implements AfterContentChecked, AfterContentInit {
 
   getTabContentId(i: number): string {
     return `nz-tabs-${this.tabSetId}-tab-${i}`;
+  }
+
+  protected getTabLabelId(index: number): string {
+    return `nz-tabs-${this.tabSetId}-label-${index}`;
+  }
+
+  protected shouldRenderPanel(tab: NzTabComponent, index: number): boolean {
+    return (
+      !this.nzHideAll &&
+      (tab.nzForceRender || this.nzSelectedIndex === index || (!this.nzDestroyInactiveTabPane && tab.hasBeenActive))
+    );
   }
 
   private setUpRouter(): void {

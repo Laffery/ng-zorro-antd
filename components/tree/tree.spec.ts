@@ -211,6 +211,25 @@ describe('tree', () => {
         expect(matchedNodes.length).toEqual(0);
       });
 
+      it('should refresh matches when nzSearchFunc changes without changing the search value', () => {
+        const matchedKeys = (): string[] => component.treeComponent.getMatchedNodeList().map(node => node.key);
+        const onSearch = vi.spyOn(component, 'nzEvent');
+        component.searchValue.set('0-0-1');
+        fixture.detectChanges();
+        expect(matchedKeys()).toEqual(['0-0-1']);
+
+        component.searchFunc.set(() => false);
+        fixture.detectChanges();
+        expect(matchedKeys()).toEqual([]);
+        expect(nativeElement.querySelector('.font-highlight')).toBeNull();
+
+        component.searchFunc.set(undefined);
+        fixture.detectChanges();
+        expect(matchedKeys()).toEqual(['0-0-1']);
+        expect(nativeElement.querySelector('.font-highlight')?.textContent).toBe('0-0-1');
+        expect(onSearch).toHaveBeenCalledTimes(1);
+      });
+
       it('should keep parent expanded state of matched nodes based on nzHideUnMatched', async () => {
         component.hideUnMatched.set(true);
         fixture.detectChanges();

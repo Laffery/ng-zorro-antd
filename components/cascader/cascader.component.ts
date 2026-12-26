@@ -661,11 +661,14 @@ export class NzCascaderComponent
   }
 
   private setupSelectionChangeListener(): void {
-    merge(this.nzSelectionChange, this.nzRemoved, this.nzClear)
+    merge(this.nzSelectionChange, this.nzRemoved)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe(change => {
         this.updateSelectedNodes();
-        this.emitValue(this.cascaderService.values);
+        // Clearing updates the form before emitting the empty selection.
+        if (!Array.isArray(change) || change.length > 0) {
+          this.emitValue(this.cascaderService.values);
+        }
         this.cascaderService.$redraw.next();
       });
   }

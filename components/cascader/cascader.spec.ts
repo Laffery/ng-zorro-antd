@@ -445,19 +445,23 @@ describe('cascader', () => {
       expect(testComponent.onOpenChange).toHaveBeenCalledTimes(0);
     });
 
-    it('should clear value work', async () => {
+    it.each([false, true])('should notify the form once on clear with nzMultiple=%s', async multiple => {
+      testComponent.nzMultiple.set(multiple);
       fixture.detectChanges();
       testComponent.nzAllowClear.set(true);
-      testComponent.values.set(['zhejiang', 'hangzhou', 'xihu']);
+      const path = ['zhejiang', 'hangzhou', 'xihu'];
+      const value = multiple ? [path] : path;
+      testComponent.values.set(value);
       await updateNonSignalsInput(fixture);
-      expect(testComponent.values()).toEqual(['zhejiang', 'hangzhou', 'xihu']);
+      expect(testComponent.values()).toEqual(value);
 
-      vi.spyOn(testComponent, 'onClear').mockImplementation(() => {});
-      expect(testComponent.onClear).not.toHaveBeenCalled();
+      const onClear = vi.spyOn(testComponent, 'onClear');
       cascader.nativeElement.querySelector('.ant-select-clear nz-icon').click();
       fixture.detectChanges();
       expect(testComponent.values()).toEqual([]);
-      expect(testComponent.onClear).toHaveBeenCalled();
+      expect(testComponent.onValueChanges).toHaveBeenCalledExactlyOnceWith([]);
+      expect(testComponent.onSelectionChange).toHaveBeenCalledExactlyOnceWith([], []);
+      expect(onClear).toHaveBeenCalledTimes(1);
     });
 
     it('should clear value work 2', async () => {
@@ -2767,6 +2771,7 @@ const options5: NzSafeAny[] = [];
       [nzPlacement]="nzPlacement()"
       [nzVariant]="nzVariant()"
       (nzOpenChange)="onOpenChange($event)"
+      (nzSelectionChange)="onSelectionChange($event, values())"
       (nzClear)="onClear()"
     />
 
@@ -2815,6 +2820,7 @@ export class NzDemoCascaderDefaultComponent {
 
   onOpenChange = vi.fn<(open: boolean) => void>();
   onValueChanges = vi.fn();
+  onSelectionChange = vi.fn();
   onClear(): void {}
   fakeChangeOn = (node: NzSafeAny, _index: number): boolean => node.value === 'zhejiang';
 }
