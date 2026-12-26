@@ -184,9 +184,11 @@ export class NzSliderComponent implements ControlValueAccessor, OnInit, OnChange
 
     if (nzDisabled && !nzDisabled.firstChange) {
       this.toggleDragDisabled(nzDisabled.currentValue);
-    } else if (nzMarks && !nzMarks.firstChange) {
+    }
+    if (nzMarks && !nzMarks.firstChange) {
       this.marksArray = this.nzMarks ? this.generateMarkItems(this.nzMarks) : null;
-    } else if (nzRange && !nzRange.firstChange) {
+    }
+    if (nzRange && !nzRange.firstChange) {
       this.handles = generateHandlers(nzRange.currentValue ? 2 : 1);
       this.setValue(this.formatValue(null));
     }

@@ -49,7 +49,7 @@ const NZ_CONFIG_MODULE_NAME: NzConfigKey = 'rate';
       [class.ant-rate-disabled]="nzDisabled"
       [class.ant-rate-rtl]="dir() === 'rtl'"
       [class]="classMap"
-      (keydown)="onKeyDown($event); $event.preventDefault()"
+      (keydown)="onKeyDown($event)"
       (mouseleave)="onRateLeave(); $event.stopPropagation()"
       [tabindex]="nzDisabled ? -1 : 0"
     >
@@ -223,11 +223,17 @@ export class NzRateComponent implements OnInit, ControlValueAccessor, OnChanges 
   }
 
   onKeyDown(e: KeyboardEvent): void {
+    const { keyCode } = e;
+    if (this.nzDisabled || (keyCode !== LEFT_ARROW && keyCode !== RIGHT_ARROW)) {
+      return;
+    }
+
+    e.preventDefault();
     const oldVal = this.nzValue;
 
-    if (e.keyCode === RIGHT_ARROW && this.nzValue < this.nzCount) {
+    if (keyCode === RIGHT_ARROW && this.nzValue < this.nzCount) {
       this.nzValue += this.nzAllowHalf ? 0.5 : 1;
-    } else if (e.keyCode === LEFT_ARROW && this.nzValue > 0) {
+    } else if (keyCode === LEFT_ARROW && this.nzValue > 0) {
       this.nzValue -= this.nzAllowHalf ? 0.5 : 1;
     }
 

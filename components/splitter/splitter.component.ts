@@ -396,7 +396,7 @@ export class NzSplitterComponent {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(([prev, next]) => {
-        if (this.nzLazy() && next !== 0) {
+        if (this.nzLazy()) {
           handleLazyMove(next);
         } else {
           const deltaOffset = next - prev;

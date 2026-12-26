@@ -211,6 +211,7 @@ export class NzAnchorComponent implements AfterViewInit, OnChanges {
     const targetComp = (this.nzCurrentAnchor && this.links.find(n => n.nzHref === this.nzCurrentAnchor)) || comp;
     if (!targetComp) return;
 
+    this.clearActive();
     targetComp.setActive();
     const linkNode = targetComp.getLinkTitleElement();
     if (this.nzDirection === 'vertical') {
@@ -225,7 +226,6 @@ export class NzAnchorComponent implements AfterViewInit, OnChanges {
   }
 
   private handleActive(comp: NzAnchorLinkComponent): void {
-    this.clearActive();
     this.setActive(comp);
     this.visible = true;
     this.setVisible();

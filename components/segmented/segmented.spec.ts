@@ -376,6 +376,26 @@ describe('segmented', () => {
       fixture.detectChanges();
     });
 
+    it('should disable and re-enable the options with the form control', () => {
+      const option = getSegmentedOptionByIndex(2);
+      const input = option.querySelector('input')!;
+      const group: HTMLElement = segmentedComponent.nativeElement;
+
+      component.formControl.disable();
+      fixture.detectChanges();
+      option.click();
+      expect(component.formControl.value).toBe('Weekly');
+      expect(input.disabled).toBe(true);
+      expect(group.tabIndex).toBe(-1);
+
+      component.formControl.enable();
+      fixture.detectChanges();
+      expect(input.disabled).toBe(false);
+      expect(group.tabIndex).toBe(0);
+      option.click();
+      expect(component.formControl.value).toBe('Monthly');
+    });
+
     it('first change form control value should work', async () => {
       const theSecondElement = getSegmentedOptionByIndex(1);
       const theThirdElement = getSegmentedOptionByIndex(2);

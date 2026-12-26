@@ -149,6 +149,16 @@ describe('anchor', () => {
     });
 
     describe('[nzCurrentAnchor]', () => {
+      it('should highlight only the new link when the current anchor changes', async () => {
+        context.nzCurrentAnchor.set('#basic');
+        await updateNonSignalsInput(fixture);
+        context.nzCurrentAnchor.set('#API');
+        await updateNonSignalsInput(fixture);
+
+        const activeLinks = dl.queryAll(By.css('.ant-anchor-link-active > a'));
+        expect(activeLinks.map(link => link.attributes['href'])).toEqual(['#API']);
+      });
+
       it('customize the anchor highlight', async () => {
         context.nzCurrentAnchor.set('#basic');
         await updateNonSignalsInput(fixture);

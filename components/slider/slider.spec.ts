@@ -378,20 +378,21 @@ describe('slider', () => {
       expect(trackFillElement.style.width).toBe('100%');
     });
 
-    // TODO: Pass this testing by increase precision
-    it.skip('should round the value inside the label based on the provided step', () => {
+    it('should round the value based on the provided step', () => {
+      // Mouse coordinates are integers. Make one third of the track an exact pixel position.
+      sliderNativeElement.style.width = '300px';
       const testStep = (step: number, expected: string): void => {
         fixture.componentInstance.step.set(step);
         fixture.detectChanges();
-        dispatchSlideEventSequence(sliderNativeElement, 0, 0.333333);
+        dispatchSlideEventSequence(sliderNativeElement, 0, 1 / 3);
 
         expect(sliderInstance.value!.toString()).toBe(expected);
       };
 
       testStep(1, '33');
-      testStep(0.1, '33.3'); // TODO: not passing currently
-      testStep(0.01, '33.33'); // TODO: not passing currently
-      testStep(0.001, '33.333'); // TODO: not passing currently
+      testStep(0.1, '33.3');
+      testStep(0.01, '33.33');
+      testStep(0.001, '33.333');
     });
 
     it('should not add decimals to the value if it is a whole number', () => {
@@ -681,6 +682,16 @@ describe('slider', () => {
     beforeEach(inject([OverlayContainer], (oc: OverlayContainer) => {
       overlayContainerElement = oc.getContainerElement();
     }));
+
+    it('should render both handles when marks and range change together', () => {
+      testComponent.marks.set({ 25: '25%' });
+      testComponent.range.set(true);
+      fixture.detectChanges();
+
+      expect(sliderNativeElement.textContent).toContain('25%');
+      expect(sliderNativeElement.querySelectorAll('.ant-slider-handle')).toHaveLength(2);
+      expect(sliderInstance.value).toEqual([0, 100]);
+    });
 
     it('update the correct range value and show correct steps format', () => {
       expect(sliderNativeElement.textContent).toContain('(22%)');

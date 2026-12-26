@@ -260,6 +260,7 @@ export class NzSegmentedComponent implements OnChanges, ControlValueAccessor {
   setDisabledState(disabled: boolean): void {
     this.nzDisabled = (this.isDisabledFirstChange && this.nzDisabled) || disabled;
     this.isDisabledFirstChange = false;
+    this.service.disabled$.next(this.nzDisabled);
   }
 
   /************* Thumb Animation *************/

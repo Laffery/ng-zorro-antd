@@ -497,6 +497,19 @@ describe('nz-splitter', () => {
         vi.spyOn(component, 'onResizeEnd');
       });
 
+      it('should keep the original sizes when dragged back to the starting position', async () => {
+        await fixture.whenStable();
+        const { dragger, x, y } = getDraggerAndPos();
+
+        dispatchMouseEvent(dragger, 'mousedown', x, y);
+        dispatchMouseEvent(document, 'mousemove', x + 10, y);
+        dispatchMouseEvent(document, 'mousemove', x, y);
+        expect(component.onResize).not.toHaveBeenCalled();
+
+        dispatchMouseEvent(document, 'mouseup', x, y);
+        expect(component.onResizeEnd).toHaveBeenCalledWith([50, 50]);
+      });
+
       it('should only update after mouse up', async () => {
         await fixture.whenStable();
         const { dragger, x, y } = getDraggerAndPos();

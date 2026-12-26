@@ -112,6 +112,26 @@ describe('rate', () => {
       expect(rateElement.getAttribute('tabindex')).toBe('-1');
     });
 
+    it('should allow Tab and Shift+Tab to move focus out of the rating', () => {
+      const list = rate.nativeElement.querySelector('ul') as HTMLElement;
+      for (const shiftKey of [false, true]) {
+        const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true });
+        list.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    });
+
+    it('should ignore arrow keys when disabled while focused', () => {
+      testComponent.nzRateComponent.focus();
+      testComponent.disabled.set(true);
+      fixture.detectChanges();
+
+      dispatchKeyboardEvent(rate.nativeElement.firstElementChild, 'keydown', RIGHT_ARROW);
+      expect(testComponent.value()).toBe(0);
+      expect(testComponent.modelChange).not.toHaveBeenCalled();
+      expect(testComponent.onKeyDown).not.toHaveBeenCalled();
+    });
+
     it('should count work', () => {
       fixture.detectChanges();
       expect(rate.nativeElement.firstElementChild.children.length).toBe(5);
