@@ -78,6 +78,7 @@ export class NzStepsComponent implements OnChanges, OnInit, AfterContentInit {
       this.customProcessDotTemplate = value;
     } else {
       this.showProcessDot = toBoolean(value);
+      this.customProcessDotTemplate = undefined;
     }
     this.updateChildrenSteps();
   }
@@ -124,9 +125,7 @@ export class NzStepsComponent implements OnChanges, OnInit, AfterContentInit {
           step.nzSize = this.nzSize;
           step.outStatus = this.nzStatus;
           step.showProcessDot = this.showProcessDot;
-          if (this.customProcessDotTemplate) {
-            step.customProcessTemplate = this.customProcessDotTemplate;
-          }
+          step.customProcessTemplate = this.customProcessDotTemplate;
           step.clickable = this.nzIndexChange.observers.length > 0;
           step.direction = this.nzDirection;
           step.index = index + this.nzStartIndex;

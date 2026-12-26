@@ -276,6 +276,25 @@ describe('notification', () => {
     expect(overlayContainerElement.querySelector('.ant-notification-notice-icon-success')).not.toBeNull();
   });
 
+  it('should deliver click and close events to the ref returned by a keyed update', () => {
+    const options = { nzKey: 'task', nzAnimate: false };
+    const onClick = vi.fn();
+    const onClose = vi.fn();
+    const onOriginalClose = vi.fn();
+    notificationService.info('', 'Pending', options).onClose.subscribe(onOriginalClose);
+    const updated = notificationService.success('', 'Done', options);
+    updated.onClick.subscribe(onClick);
+    updated.onClose.subscribe(onClose);
+
+    overlayContainerElement = overlayContainer.getContainerElement();
+    getMessageElement().click();
+    notificationService.remove(updated.messageId);
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith(false);
+    expect(onOriginalClose).toHaveBeenCalledWith(false);
+  });
+
   it('should receive `true` when it is closed by user', async () => {
     let onCloseFlag = false;
 

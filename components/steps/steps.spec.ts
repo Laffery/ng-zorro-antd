@@ -223,6 +223,20 @@ describe('steps', () => {
       ).toBe(true);
     });
 
+    it('should restore default dots when switching from a custom progress template to true', async () => {
+      await stabilize(fixture);
+      testComponent.progressDot = testComponent.progressTemplate!;
+      testComponent.cdr.markForCheck();
+      await stabilize(fixture);
+      expect(outStep.nativeElement.querySelector('.insert-span')).not.toBeNull();
+
+      testComponent.progressDot = true;
+      testComponent.cdr.markForCheck();
+      await stabilize(fixture);
+      expect(outStep.nativeElement.querySelector('.insert-span')).toBeNull();
+      expect(outStep.nativeElement.querySelectorAll('.ant-steps-icon-dot')).toHaveLength(innerSteps.length);
+    });
+
     it('should support custom starting index', async () => {
       await stabilize(fixture);
       testComponent.startIndex = 3;

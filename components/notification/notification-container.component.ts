@@ -128,11 +128,9 @@ export class NzNotificationContainerComponent extends NzMNContainerComponent<Not
   override create(notification: NzNotificationData): Required<NzNotificationData> {
     const instance = this.onCreate(notification);
     const key = instance.options.nzKey;
-    const notificationWithSameKey = this.instances.find(
-      msg => msg.options.nzKey === (notification.options as Required<NzNotificationDataOptions>).nzKey
-    );
-    if (key && notificationWithSameKey) {
-      this.replaceNotification(notificationWithSameKey, instance);
+    const existing = key ? this.instances.find(item => item.options.nzKey === key) : undefined;
+    if (existing) {
+      this.replaceNotification(existing, instance);
     } else {
       if (this.instances.length >= this.config!.nzMaxStack) {
         this.instances = this.instances.slice(1);
@@ -142,7 +140,7 @@ export class NzNotificationContainerComponent extends NzMNContainerComponent<Not
 
     this.readyInstances();
 
-    return instance;
+    return existing ?? instance;
   }
 
   protected override onCreate(instance: NzNotificationData): Required<NzNotificationData> {

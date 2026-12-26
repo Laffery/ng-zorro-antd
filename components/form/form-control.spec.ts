@@ -334,6 +334,23 @@ describe('form-control', () => {
       );
     });
 
+    it('should toggle existing auto tips when the form setting changes without editing the control', async () => {
+      formGroup.controls.username.markAsDirty();
+      fixture.detectChanges();
+      const username: HTMLElement = formControls[0].nativeElement;
+      expect(username.querySelector('[role="alert"]')).not.toBeNull();
+
+      testComponent.formDisableAutoTips.set(true);
+      fixture.detectChanges();
+      await nextAnimationFrame();
+      await fixture.whenStable();
+      expect(username.querySelector('[role="alert"]')).toBeNull();
+
+      testComponent.formDisableAutoTips.set(false);
+      fixture.detectChanges();
+      expect(username.querySelector('[role="alert"]')).not.toBeNull();
+    });
+
     it('should nzDisableAutoTips work ', async () => {
       formGroup.get('username')!.markAsDirty();
       formGroup.get('mobile')!.markAsDirty();

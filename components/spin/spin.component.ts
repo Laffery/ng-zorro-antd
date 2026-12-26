@@ -122,11 +122,11 @@ export class NzSpinComponent implements OnChanges, OnInit {
 
   ngOnChanges(changes: SimpleChanges): void {
     const { nzSpinning, nzDelay } = changes;
-    if (nzSpinning) {
-      this.spinning$.next(this.nzSpinning);
-    }
     if (nzDelay) {
       this.delay$.next(this.nzDelay);
+    }
+    if (nzSpinning) {
+      this.spinning$.next(this.nzSpinning);
     }
   }
 }

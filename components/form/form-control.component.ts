@@ -269,13 +269,7 @@ export class NzFormControlComponent implements OnChanges, OnInit, AfterContentIn
   }
 
   private subscribeAutoTips(observable?: Observable<NzSafeAny>): void {
-    observable?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      if (!this.disableAutoTips) {
-        this.updateAutoErrorTip();
-        this.setStatus();
-        this.cdr.markForCheck();
-      }
-    });
+    observable?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.syncStatusFromControl());
   }
 
   private nzFormItemComponent = inject(NzFormItemComponent, { host: true, optional: true });

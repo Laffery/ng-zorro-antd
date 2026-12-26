@@ -563,6 +563,17 @@ describe('mention', () => {
       expect(mention.nativeElement.querySelector('nz-form-item-feedback-icon')).toBeNull();
     });
 
+    it('should disable and re-enable the textarea with its form control', () => {
+      const textarea: HTMLTextAreaElement = mention.nativeElement.querySelector('textarea');
+      fixture.componentInstance.mention.disable();
+      fixture.detectChanges();
+      expect(textarea.disabled).toBe(true);
+
+      fixture.componentInstance.mention.enable();
+      fixture.detectChanges();
+      expect(textarea.disabled).toBe(false);
+    });
+
     it('should trigger form value update onblur', () => {
       const textarea = fixture.debugElement.query(By.css('textarea')).nativeElement;
       fixture.detectChanges();

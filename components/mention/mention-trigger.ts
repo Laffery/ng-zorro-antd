@@ -129,6 +129,7 @@ export class NzMentionTriggerDirective implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.disabled.set(isDisabled);
+    this.elementRef.nativeElement.disabled = isDisabled;
   }
 
   protected handleBlur(): void {

@@ -117,7 +117,9 @@ export class NzAutocompleteTriggerDirective implements AfterViewInit, ControlVal
 
   writeValue(value: NzSafeAny): void {
     this.ngZone.runOutsideAngular(() => {
-      Promise.resolve(null).then(() => this.setTriggerValue(value));
+      Promise.resolve().then(() => {
+        this.setTriggerValue(this.nzAutocomplete.getOption(value)?.getLabel() ?? value);
+      });
     });
   }
 
@@ -362,10 +364,8 @@ export class NzAutocompleteTriggerDirective implements AfterViewInit, ControlVal
     this.closePanel();
   }
 
-  private setTriggerValue(value: NzSafeAny): void {
-    const option = this.nzAutocomplete.getOption(value);
-    const displayValue = option ? option.getLabel() : value;
-    this.elementRef.nativeElement.value = displayValue != null ? displayValue : '';
+  private setTriggerValue(displayValue: string | number | null): void {
+    this.elementRef.nativeElement.value = displayValue ?? '';
     if (!this.nzAutocomplete.nzBackfill) {
       this.previousValue = displayValue;
     }

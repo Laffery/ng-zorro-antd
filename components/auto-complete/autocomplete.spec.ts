@@ -575,6 +575,24 @@ describe('auto-complete', () => {
       expect(componentInstance.trigger.panelOpen).toBe(false);
     });
 
+    it('should display the selected label even when it matches another option value', async () => {
+      const fixture = TestBed.createComponent(NzTestAutocompleteDifferentValueWithFormComponent);
+      const component = fixture.componentInstance;
+      component.options = [
+        { label: 'Lucy', value: 'lucy' },
+        { label: 'lucy', value: 'jack' }
+      ];
+      await stabilize(fixture);
+
+      component.trigger.openPanel();
+      fixture.detectChanges();
+      getOptions()[1].click();
+      await stabilize(fixture);
+
+      expect(component.formControl.value).toBe('jack');
+      expect(fixture.nativeElement.querySelector('input').value).toBe('lucy');
+    });
+
     it('should set correct label', async () => {
       const fixture = TestBed.createComponent(NzTestAutocompleteDifferentValueWithFormComponent);
       fixture.detectChanges();

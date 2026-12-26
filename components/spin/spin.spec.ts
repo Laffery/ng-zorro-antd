@@ -95,6 +95,25 @@ describe('spin', () => {
       vi.useRealTimers();
     });
 
+    it('should apply a new delay when spinning starts in the same change detection cycle', () => {
+      testComponent.spinning.set(false);
+      fixture.detectChanges();
+
+      vi.useFakeTimers();
+      try {
+        testComponent.delay.set(500);
+        testComponent.spinning.set(true);
+        fixture.detectChanges();
+        expect(spin.nativeElement.querySelector('.ant-spin')).toBeNull();
+
+        vi.advanceTimersByTime(500);
+        fixture.detectChanges();
+        expect(spin.nativeElement.querySelector('.ant-spin')).not.toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('should wrapper work', () => {
       expect(spin.nativeElement.querySelector('.ant-spin').classList).toContain('ant-spin-spinning');
       expect(spin.nativeElement.querySelector('.ant-spin-container')).toBeDefined();
